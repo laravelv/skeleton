@@ -1,7 +1,7 @@
 module welcome
 
 import veb
-import laravel
+import laravelv.laravel
 
 // show renders the welcome page, mirroring Laravel Go's starter
 // `handlers/welcome` package. It answers `GET /` with the Inertia `Welcome`

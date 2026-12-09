@@ -299,7 +299,7 @@ fn nav_html(active string) string {
 }
 
 fn page(title string, nav string, content string) string {
-	return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - ' + title + '</title><style>' + css + search_css + '</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravelv/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks">' + nav + '</div></nav><main>' + content + '</main></div><script>' + search_js + '</script></body></html>'
+	return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - ' + title + '</title><style>' + css + search_css + '</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravelv/skeleton">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks">' + nav + '</div></nav><main>' + content + '</main></div><script>' + search_js + '</script></body></html>'
 }
 
 const search_css = '

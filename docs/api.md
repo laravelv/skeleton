@@ -134,6 +134,17 @@ Models use `table` + `primary; sql: serial` tags — see [Database](database.md)
 laravel.run_migrations(mut orm ORM, dir string)!
 laravel.run_rollback(mut orm ORM, dir string)!  // *.down.sql, reverse order
 laravel.run_seeds(mut orm ORM, dir string)!     // same runner, seeds dir
+
+// Tracked (schema_migrations, pending-only, per-file transactions):
+laravel.ensure_migrations_table(mut orm)!
+laravel.run_migrations_tracked(mut orm, dir)! []string   // newly applied
+laravel.migration_status(mut orm, dir) []MigrationStatus
+laravel.latest_migration_batch(mut orm) int
+laravel.migrate_rollback_batch(mut orm, dir, batch)! []string
+laravel.run_migrations_locked(mut orm, dir, lock_path)! []string  // file-locked
+laravel.acquire_file_lock(path)! FileLock / lock.release() / laravel.with_file_lock(path, work)!
+mut orm.transaction(work fn (mut ORM) !)!        // nested savepoints
+mut orm.begin()! / mut orm.commit()! / mut orm.rollback()!
 ```
 
 ## Validation
@@ -174,7 +185,16 @@ mut q.push(job Job)
 mut q.work(mut app Application)  // runs all jobs, then clears
 
 rq := laravel.new_redis_queue() RedisQueue  // host, port, connect()!, is_connected()
-sq := laravel.new_sqs_queue() SQSQueue      // region, queue_url
+sq := laravel.new_sqs_queue() SQSQueue      // EXPLICITLY UNSUPPORTED: is_supported() == false
+
+// Durable Redis queue (at-least-once, Lua atomic claim, heartbeats, reclaim):
+mut rjq := laravel.new_redis_job_queue(host, port, registry) RedisJobQueue
+rjq.connect()!
+id := rjq.dispatch(queue, name, payload, delay_secs, max_attempts)!
+job := rjq.reserve(queue, timeout_secs)?   // none on timeout
+rjq.ack(queue, job)! / rjq.fail(queue, job, err)!
+rjq.work_once(queue, mut app, timeout)! bool
+rjq.reclaim(queue, stuck_secs) int / rjq.dead_count(queue) int
 ```
 
 ## Auth, Sessions & Gates
@@ -201,6 +221,20 @@ mut s.forget(key string)
 s.has(key string) bool
 s.all() map[string]string
 mut s.flush()
+mut s.sid_of() string / mut s.rotate_sid()   // fixation protection
+
+// Server-side session stores (memory/file/DB/Redis share value semantics):
+mut mem := laravel.new_memory_session_store() MemorySessionStore
+file := laravel.new_file_session_store(dir) FileSessionStore
+mut dbs := laravel.new_db_session_store(mut orm)! DbSessionStore
+mut rds := laravel.new_redis_session_store(host, port) RedisSessionStore
+store.read(sid)? Session / store.write(sid, session, ttl)! / store.destroy(sid)! / store.gc() int
+mut mgr := laravel.new_session_manager(store, codec, ttl) SessionManager
+mgr.start(cookie_value) Session / mgr.save(mut session)! string / mgr.regenerate(mut session)! / mgr.destroy(mut session)!
+laravel.flash(mut s, key, value) / laravel.age_flash(mut s) / laravel.get_flash(s, key)? string
+laravel.flash_input(mut s, data) / laravel.old_input(s, key, default) string
+laravel.field_error(errors, field)? string / laravel.error_list_html(errors) string
+laravel.form_open(mut session, action, method) string  // CSRF + _method included
 
 mut g := laravel.new_gate() Gate
 mut g.define(name string, policy fn (&Application, string) bool)
@@ -214,7 +248,15 @@ g.authorize(app &Application, name, user string)!              // error when den
 
 ```v
 v := laravel.new_view() View
-v.render(name string, data map[string]string) string  // resources/views/<name>
+v.render(name string, data map[string]string) string  // resources/views/<name>, escaped
+v.render_raw(name, data) string                       // trusted HTML only
+v.render_partial(name, data) string
+v.render_each(name, rows []map[string]string) string  // loops
+v.render_conditional(name, data) string               // {{#if key}}...{{/if}}
+v.render_layout(layout, body_html, data) string       // {{content}} slot is raw
+laravel.escape_html(s string) string
+laravel.store_upload(mut fs, filename, data, max_bytes)! string   // jailed, sized
+laravel.store_upload_s3(mut s3, filename, data, max_bytes)! string
 
 laravel.asset(path string) string
 laravel.mix(manifest_path, asset string) string
@@ -230,26 +272,43 @@ laravel.vite_dev(entry string) string
 pub struct InertiaPage {
 pub:
     component string
-    props     map[string]string
+    props     map[string]json2.Any  // arbitrary JSON values
     url       string
-    version   string  // '1'
+    version   string
 }
-laravel.inertia_response(mut ctx Context, component string, props map[string]string, url string) veb.Result
+laravel.inertia_page(component string, props map[string]json2.Any, url string) InertiaPage
+page.with_version(version string) InertiaPage   // pin asset version
+laravel.inertia_render(mut ctx Context, page InertiaPage) veb.Result
+laravel.inertia_redirect(mut ctx Context, url string) veb.Result      // 303 for state-changing methods
+laravel.inertia_location(mut ctx Context, url string) veb.Result      // 409 + X-Inertia-Location (external)
+laravel.inertia_unprocessable(mut ctx Context, errors map[string]string) veb.Result  // 422
+laravel.inertia_response(mut ctx Context, component string, props map[string]string, url string) veb.Result  // legacy shorthand
+mut shared := laravel.new_inertia_shared() InertiaShared
+shared.share(key string, value json2.Any)
+page := shared.merge(page) InertiaPage           // shared + page props (page wins)
+page.with_flash(session) InertiaPage            // merges staged flash as `flash`
+page.with_deferred(groups map[string][]string) InertiaPage
+page.with_merge(keys []string) InertiaPage
+laravel.is_inertia_request(ctx) bool / laravel.inertia_partial(ctx)? InertiaPartial
 ```
 
 ## Workflows
 
 ```v
 mut w := laravel.new_workflow(id string) Workflow  // unsafe ids → 'invalid'
-mut w.set(key, value string)   // persists
+mut w.set(key, value string)         // stages in memory
 w.get(key string)? string
 w.has(key string) bool
 w.keys() []string
-mut w.delete(key string)       // persists
+w.revision int                       // persisted revision (CAS)
+mut w.delete(key string)             // stages removal
 w.exists() bool
-mut w.reset()                  // persists empty state
-mut w.save()
-mut w.load()
+mut w.reset()                        // clears staged state
+mut w.save() !                       // atomic persist, bumps revision
+mut w.set_saved(key, value string) ! // set + save
+mut w.save_if_revision(n int) !      // CAS: refuses on conflict
+mut w.load() !                       // reload or error
+w.history() []string                 // revision trail
 ```
 
 ## OpenAPI
@@ -258,7 +317,7 @@ mut w.load()
 laravel.openapi_json(title string, routes []Route) string
 ```
 
-## WebSockets
+## WebSockets & Broadcasting
 
 ```v
 mut ws := laravel.new_websocket_server(port int, route string) WebSocketServer
@@ -268,6 +327,22 @@ ws.on_close(cb fn (mut websocket.Client, int, string)!)
 mut ws.set_ping_interval(seconds int)
 ws.get_ping_interval() int
 mut ws.listen()!
+
+// Channel authorization (Pusher-protocol subset):
+laravel.channel_kind_of(name string) ChannelKind        // public/private/presence
+cfg := laravel.BroadcastConfig{app_key, app_secret}    // or broadcast_config_from_env()
+cfg.sign(socket_id, channel) string                    // "key:sig"
+cfg.verify(socket_id, channel, reply) bool             // constant-time
+laravel.authorize_channel(cfg, req ChannelAuthRequest)? string        // none = public/deny
+laravel.authorize_private_token(cfg, req, bearer, auth &Auth)? string // + ownership
+mut ch := laravel.new_presence_channel(name) PresenceChannel
+ch.join(member) / ch.leave(user_id) / ch.count() / ch.member_ids()
+
+// Multi-process fan-out over Redis:
+mut b := laravel.new_redis_broadcaster(host, port) RedisBroadcaster
+b.connect()! / b.is_connected()
+b.publish(BroadcastEvent{channel, event, data})! i64   // subscriber count
+ev.to_json() string / laravel.broadcast_event_from_json(raw)? BroadcastEvent
 ```
 
 ## Testing
@@ -389,11 +464,14 @@ mut f := laravel.new_factory(table string) Factory
 ```v
 mut mailer := laravel.new_mailer_service(driver MailDriver) MailerService
 laravel.new_log_mailer(path string) LogMailer
-laravel.new_smtp_mailer(config SmtpConfig, fallback string) SmtpMailer
+laravel.new_smtp_mailer(config SmtpConfig) SmtpMailer         // real SMTP; no fallback
+laravel.new_mail_fake() MailFake                             // test recorder
 mut fs := laravel.new_filesystem(root string) Filesystem
 fs.put/get/exists/delete/size(name string)
-mut s3 := laravel.new_s3_filesystem(config S3Config, local_root string) S3Filesystem
-mut db := laravel.new_database_channel() DatabaseChannel
+mut s3 := laravel.new_s3_filesystem(config S3Config) &S3Filesystem  // real SigV4 client
+s3.put/put_large/get/exists/size/delete/list/presigned_url(name string)
+mut db := laravel.new_database_channel() DatabaseChannel     // single-process fan-out
+mut store := laravel.new_db_notification_store(mut orm)! DbNotificationStore  // persistent
 mut notifier := laravel.new_notifier(mut mail MailerService, mut db DatabaseChannel, mut bus StringBus)
 notifier.send(mut app, user string, notif Notification)!
 mut sched := laravel.new_scheduler() Scheduler

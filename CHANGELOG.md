@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+- Import path is now `import laravelv.laravel` (framework installed at
+  `~/.vmodules/laravelv/laravel`); `v.mod` lists it as a dependency and the
+  installer fetches it. The module name stays `laravel`.
+- `laravelv.session` is canonical for the session value and cookie codec;
+  the framework aliases them in `session_compat.v`.
+
+- Fuse (circuit breaker for queue jobs): `JobMiddleware` hook on the queue
+  drivers with release-without-attempt, `FuseMiddleware`, `fuse:*` commands,
+  the `/fuse` status page, and circuit-breaker events. New `laravelv/fuse`
+  package mirrors the core. `Throttle.check` now takes `&Cache` instead of
+  `mut &Cache` (stock V miscompiled the double pointer).
+
+## v0.6.0 - 2026-12-04
+
+Breaking security + infrastructure release. Every `laravelv/*` repo tagged
+`v0.6.0`; all checkout pins and `v.mod` versions set to `0.6.0`.
+
+- Security (framework): HMAC-SHA256 expiring access tokens replace the
+  forgeable static-secret format (old tokens rejected — re-issue on login);
+  opaque single-use refresh rotation with revocation; random digest-stored
+  reset/verify/remember tokens; session-bound CSRF; signed cookie transport
+  (`SessionCodec`) with sid rotation; escaped-by-default views; throttled
+  auth middleware (600/min/IP); env-based auth secret
+  (`LARAVEL_V_AUTH_SECRET`). `Auth.issue_refresh_token`/`refresh` are now
+  `mut`; `Workflow.set/delete/reset` no longer persist (use `save()!`);
+  legacy token format rejected — see `SECURITY.md`.
+- Real drivers (framework): SMTP via `net.smtp` (no log fallback;
+  `new_smtp_mailer(config)`), S3 via `net.s3` (no local mirror;
+  `new_s3_filesystem(config)` returns `&S3Filesystem`), Redis cache +
+  atomic locks + distributed throttle, durable `DbQueue`, DB notifications,
+  cron expressions + locked scheduler runs, ORM transactions, tracked
+  migrations (status/rollback/fresh), workflow revision CAS + history.
+- Inertia v3 adapter (detection, 409/version, 303/409 redirects, partials,
+  422, HTML shell) with `INERTIA_MATRIX.md` (browser passes pending);
+  templates (layout/partial/each/conditional); API envelopes.
+- CLI: `migrate:status/rollback/fresh`, `db:seed`, `cache:clear`,
+  `queue:failed/retry`, `schedule:run`, `diagnose`, `make:{controller,
+  migration,middleware,request,job,event,listener}`; provider honors
+  `LARAVEL_V_DB_PATH`; reference suites (web session, Inertia, API).
+- Live-integration evidence (Redis/SMTP/S3 servers, browser adapters) and
+  metrics/tracing remain open — see `RELEASE_READINESS.md`.
+
 ## v0.5.0 - 2026-12-04
 
 Unified org-wide release: every `laravelv/*` repo tagged `v0.5.0`.
@@ -18,7 +60,7 @@ repo name. All checkout pins and `v.mod` versions set to `0.5.0`.
   `public/favicon.ico` + `storage/` skeleton (`.gitignore` stubs) added.
   Org rename fallout fixed everywhere: `laravel-v/*` → `laravelv/*`,
   bench repo `laravel-go-bench` → `benchmark`, CI pins
-  `laravelv/framework@v0.5.0`. All gates green: `fmt -l`, `vet`,
+  `laravelv/laravel@v0.5.0`. All gates green: `fmt -l`, `vet`,
   `-check`, 11/11 `tests/`, in-process bench, docs build.
 - Explicit dependencies over container reach-in: typed `ctx` accessors
   (`ctx.orm()/.cache()/.validator()/.events()/.queue()/.auth()/.config()/.router()`),

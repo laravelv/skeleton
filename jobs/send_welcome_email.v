@@ -1,6 +1,6 @@
 module jobs
 
-import laravel
+import laravelv.laravel
 
 // SendWelcomeEmail is a queued job, mirroring Laravel Go's plain-struct
 // jobs with a `handle` method. Dependencies travel on the struct, set

@@ -1,6 +1,6 @@
 # Laravel V
 
-[![CI](https://github.com/laravelv/laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/laravelv/laravel/actions/workflows/ci.yml) [![Version](https://img.shields.io/github/v/tag/laravelv/laravel)](https://github.com/laravelv/laravel/releases)
+[![CI](https://github.com/laravelv/skeleton/actions/workflows/ci.yml/badge.svg)](https://github.com/laravelv/skeleton/actions/workflows/ci.yml) [![Version](https://img.shields.io/github/v/tag/laravelv/skeleton)](https://github.com/laravelv/skeleton/releases)
 
 A Laravel-inspired web framework for the V programming language — familiar structure, explicit container, no globals.
 
@@ -71,7 +71,7 @@ laravelv/
   main.v          Thin entry: laravel.run(bootstrap.options())
 ```
 
-Repository: https://github.com/laravelv/laravel
+Repository: https://github.com/laravelv/skeleton
 
 ## License
 

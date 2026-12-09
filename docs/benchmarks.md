@@ -4,11 +4,11 @@ Throughput comparison between Laravel V and the official [Laravel Go](https://gi
 
 ## Head-to-Head (Laravel V vs Laravel Go)
 
-Numbers live in [laravelv/benchmark](https://github.com/laravelv/benchmark): CI re-runs `GET /` (20,000 requests, concurrency 200, 1,000 warmup requests) against the latest `main` on every push to either repo and publishes requests/sec, duration, and RAM there.
+Numbers live in [laravelv/benchmark](https://github.com/laravelv/benchmark): CI re-runs `GET /` and `GET /tasks` (20,000 requests, concurrency 200, 1,000 warmup requests) against the latest `main` on every push to either repo and publishes requests/sec, duration, p50/p95/p99 latency, RAM, and failed counts there. The Go reference is `go.laravel.com v0.2.0` (see the bench repo for re-pinning).
 
-## In-Process Suite (v0.2.0)
+## In-Process Suite (microbenchmarks)
 
-`v run benchmarks/suite.v` measures framework internals without a network listener. Baseline on Windows 11, V 0.5.2:
+`v run benchmarks/suite.v` measures framework internals without a network listener: router dispatch, container resolution, validation, ORM inserts, authenticated JSON dispatch, Inertia page JSON, escaped views. Baseline on Windows 11, V 0.5.2:
 
 | Benchmark | Ops/s |
 | --------- | ----: |
@@ -16,6 +16,9 @@ Numbers live in [laravelv/benchmark](https://github.com/laravelv/benchmark): CI 
 | `container.make` (200k resolves) | ~3,921,569 |
 | `validation` required/email/min/max (50k) | ~197,628 |
 | `orm.exec_raw` insert `:memory:` (2k) | ~200,000 |
+| `auth json api` (5k authed requests) | (measure locally) |
+| `inertia.page_json` (20k renders) | (measure locally) |
+| `view.render` escaped (20k renders) | (measure locally) |
 
 Re-run after touching the router, container, validation, or ORM and paste the new table here with before/after deltas.
 

@@ -1,6 +1,6 @@
 module main
 
-import laravel
+import laravelv.laravel
 
 fn test_cache() {
 	mut c := laravel.new_cache()

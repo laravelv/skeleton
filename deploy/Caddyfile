@@ -1,0 +1,22 @@
+# Reverse proxy: automatic HTTPS, security headers, asset caching.
+example.com {
+	reverse_proxy app:8080
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Cookies are fenced by flags (Secure/HttpOnly/SameSite) at issue time.
+	}
+
+	@static {
+		path /build/* /favicon.ico
+	}
+	handle @static {
+		uri strip_prefix /build
+		root * /srv/public/build
+		file_server
+		header Cache-Control "public, max-age=31536000, immutable"
+	}
+}

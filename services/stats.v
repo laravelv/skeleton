@@ -1,6 +1,6 @@
 module services
 
-import laravel
+import laravelv.laravel
 import models
 
 // Services is the application's typed service layer, mirroring Laravel Go's

@@ -1,6 +1,6 @@
 module listeners
 
-import laravel
+import laravelv.laravel
 import events
 
 // SendWelcomeEmail records a welcome delivery when a user registers.

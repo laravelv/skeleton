@@ -1,6 +1,6 @@
 module migrations
 
-import laravel
+import laravelv.laravel
 
 // create_tasks_table builds the `tasks` table with the database-agnostic
 // schema builder. Statements are `IF NOT EXISTS`, so migrations are safe to

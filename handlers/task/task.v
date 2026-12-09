@@ -1,7 +1,7 @@
 module task
 
 import veb
-import laravel
+import laravelv.laravel
 import models
 
 // Task handlers are plain module functions — no controller struct, no

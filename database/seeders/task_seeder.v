@@ -1,6 +1,6 @@
 module seeders
 
-import laravel
+import laravelv.laravel
 import models
 
 // seed_tasks inserts the starter task. Seeders run from the `seed` command

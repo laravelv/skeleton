@@ -1,6 +1,6 @@
 module main
 
-import laravel
+import laravelv.laravel
 import veb
 
 // Deterministic router fuzz: every registered exact route must dispatch to

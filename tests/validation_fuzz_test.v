@@ -1,6 +1,6 @@
 module main
 
-import laravel
+import laravelv.laravel
 
 // Deterministic validation fuzz: every rule is exercised with passing and
 // failing inputs across a fixed corpus. The goal is regression coverage of

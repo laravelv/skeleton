@@ -28,7 +28,7 @@ cd my-app
 **From a source checkout:**
 
 ```sh
-git clone https://github.com/laravelv/laravel.git
+git clone https://github.com/laravelv/skeleton.git
 cd laravel
 v run . new my-app
 cd my-app

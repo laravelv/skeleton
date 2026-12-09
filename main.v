@@ -1,6 +1,6 @@
 module main
 
-import laravel
+import laravelv.laravel
 import bootstrap
 
 // Application entry point, mirroring Laravel Go's `main.go`:

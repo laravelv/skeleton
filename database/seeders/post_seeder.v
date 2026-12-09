@@ -1,6 +1,6 @@
 module seeders
 
-import laravel
+import laravelv.laravel
 
 // seed_posts inserts the welcome post.
 //

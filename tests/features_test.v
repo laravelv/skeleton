@@ -1,7 +1,7 @@
 module main
 
 import os
-import laravel
+import laravelv.laravel
 
 fn test_auth_token() {
 	a := laravel.new_auth()
@@ -11,9 +11,9 @@ fn test_auth_token() {
 
 fn test_workflow() {
 	mut w := laravel.new_workflow('demo')
-	w.set('status', 'done')
+	w.set_saved('status', 'done') or { panic(err) }
 	mut w2 := laravel.new_workflow('demo')
-	w2.load()
+	w2.load() or { panic(err) }
 	assert w2.get('status') or { '' } == 'done'
 }
 

@@ -1,7 +1,7 @@
 module commands
 
 import os
-import laravel
+import laravelv.laravel
 import database.migrations
 import database.seeders
 
@@ -19,7 +19,8 @@ pub fn (c MigrateCommand) handle(mut app laravel.Application, args []string) {
 	_ = args
 	mut orm := app.make[laravel.ORM]()
 	migrations.run_all(mut orm) or { panic(err) }
-	println('migrated')
+	applied := laravel.run_migrations_tracked(mut orm, mig_dir) or { panic(err) }
+	println('migrated (compiled + ${applied.len} tracked)')
 }
 
 pub struct SeedCommand {}

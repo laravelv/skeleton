@@ -1,6 +1,6 @@
 module main
 
-import laravel
+import laravelv.laravel
 import bootstrap
 
 fn test_http_index() {

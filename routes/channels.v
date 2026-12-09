@@ -1,6 +1,6 @@
 module routes
 
-import laravel
+import laravelv.laravel
 import handlers.broadcast
 
 // channels registers the broadcasting authorization routes, mirroring

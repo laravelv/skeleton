@@ -47,7 +47,7 @@ Execution gaps where the API surface exists but the backend is not yet real
   WebSocket server yet.
 - **Inertia SSR / deferred / live props**: payload + versioning exist;
   server-side rendering pipeline is future work.
-- **Repository split**: done — `laravelv/framework` holds the reusable
+- **Repository split**: done — `laravelv/laravel` holds the reusable
   `laravel` module (pinned via `~/.vmodules`), this repo is the application
   skeleton (see [Framework](framework.md)).
 

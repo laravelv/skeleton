@@ -1,6 +1,6 @@
 module commands
 
-import laravel
+import laravelv.laravel
 import providers
 import routes
 import listeners
@@ -14,6 +14,7 @@ import listeners
 pub fn boot_app() &laravel.Application {
 	mut providers_list := []laravel.ServiceProvider{}
 	providers_list << providers.AppServiceProvider{}
+	providers_list << providers.FuseProvider{}
 	mut app := laravel.base_app(laravel.Options{
 		providers:  providers_list
 		middleware: providers.middleware_defs()
@@ -24,6 +25,8 @@ pub fn boot_app() &laravel.Application {
 	routes.api(mut r, cfg)
 	routes.channels(mut r, cfg)
 	laravel.register_core(mut app, '/up')
+	mut status_router := app.mut_router()
+	laravel.register_fuse_status_routes(mut app, mut status_router)
 	listeners.register(mut app)
 	return app
 }
@@ -33,17 +36,37 @@ pub fn boot_app() &laravel.Application {
 pub fn all() []laravel.ConsoleCommand {
 	mut out := []laravel.ConsoleCommand{}
 	out << MigrateCommand{}
+	out << MigrateStatusCommand{}
+	out << MigrateRollbackCommand{}
+	out << MigrateFreshCommand{}
 	out << SeedCommand{}
+	out << DbSeedCommand{}
 	out << QueueWorkCommand{}
+	out << QueueFailedCommand{}
+	out << QueueRetryCommand{}
+	out << ScheduleRunCommand{}
+	out << DiagnoseCommand{}
+	out << CacheClearCommand{}
 	out << RouteListCommand{}
 	out << RouteCacheCommand{}
 	out << RouteClearCommand{}
 	out << ConfigCacheCommand{}
 	out << ConfigClearCommand{}
 	out << MakeHandlerCommand{}
+	out << MakeControllerCommand{}
 	out << MakeModelCommand{}
+	out << MakeMigrationCommand{}
+	out << MakeMiddlewareCommand{}
+	out << MakeRequestCommand{}
+	out << MakeJobCommand{}
+	out << MakeEventCommand{}
+	out << MakeListenerCommand{}
 	out << MakeSeederCommand{}
 	out << McpCommand{}
 	out << NewCommand{}
+	out << laravel.FuseStatusCommand{}
+	out << laravel.FuseResetCommand{}
+	out << laravel.FuseOpenCommand{}
+	out << laravel.FuseCloseCommand{}
 	return out
 }

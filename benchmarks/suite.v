@@ -1,8 +1,11 @@
 module main
 
-import laravel
+import laravelv.laravel
+import os
 import time
 import veb
+import x.json2
+import x
 
 fn bench(name string, n int, f fn ()) {
 	start := time.now()
@@ -54,4 +57,45 @@ fn main() {
 	bench('orm.exec_raw insert', 2000, fn [mut orm] () {
 		orm.exec_raw("INSERT INTO bench_items (title) VALUES ('x')") or { return }
 	})
+
+	// Authenticated JSON API dispatch (token verify + handler).
+	mut app3 := laravel.new_application()
+	app3.bind[laravel.Cache](laravel.new_cache())
+	app3.bind[laravel.Validator](laravel.new_validator())
+	app3.bind[laravel.Auth](laravel.new_auth_with_secret('bench-secret', 'bench', 'bench', 3600))
+	mut r3 := app3.mut_router()
+	r3.get('/api/ping', fn (mut ctx laravel.Context) veb.Result {
+		auth := ctx.auth()
+		user := auth.verify_token(ctx.get_custom_header('Authorization') or { '' }) or {
+			return ctx.text('Unauthorized')
+		}
+		return ctx.json({
+			'user': user
+		})
+	})
+	token := app3.make[laravel.Auth]().issue_token('amina')
+	bench('auth json api', 5000, fn [app3, token] () {
+		_ = laravel.test_request_with_headers(app3, 'GET', '/api/ping', '', {
+			'Authorization': token
+		}) or { return }
+	})
+
+	// Inertia JSON page render.
+	page := laravel.inertia_page('Bench', {
+		'n': x.json2.Any(1)
+	}, '/bench')
+	bench('inertia.page_json', 20000, fn [page] () {
+		_ = laravel.inertia_data_page(page)
+	})
+
+	// HTML-escaped template render.
+	os.mkdir_all('resources/views') or {}
+	os.write_file('resources/views/bench.html', '<li>{{name}}</li>') or {}
+	vw := laravel.new_view()
+	bench('view.render escaped', 20000, fn [vw] () {
+		_ = vw.render('bench.html', {
+			'name': '<amina>'
+		})
+	})
+	os.rm('resources/views/bench.html') or {}
 }

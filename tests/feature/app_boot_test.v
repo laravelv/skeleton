@@ -1,6 +1,6 @@
 module main
 
-import laravel
+import laravelv.laravel
 import bootstrap
 import jobs
 import events

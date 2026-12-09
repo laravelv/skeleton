@@ -1,6 +1,6 @@
 module main
 
-import laravel
+import laravelv.laravel
 import models
 
 fn test_orm() {

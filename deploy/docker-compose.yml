@@ -1,0 +1,56 @@
+# Single-process Laravel V behind Caddy (TLS termination + reverse proxy).
+# The app serves HTTP on 8080; queue/scheduler workers run as extra replicas
+# of the same image with a different command.
+services:
+  app:
+    build: ..
+    environment:
+      PORT: 8080
+      APP_ENV: production
+      LARAVEL_V_DB_PATH: /data/database.sqlite
+      LARAVEL_V_AUTH_SECRET: ${LARAVEL_V_AUTH_SECRET:?set in .env}
+    volumes:
+      - appdata:/data
+    expose:
+      - 8080
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Background queue worker (same image, queue drain loop).
+  worker:
+    build: ..
+    command: ["./laravel", "queue:work"]
+    environment:
+      APP_ENV: production
+      LARAVEL_V_DB_PATH: /data/database.sqlite
+      LARAVEL_V_AUTH_SECRET: ${LARAVEL_V_AUTH_SECRET:?set in .env}
+    volumes:
+      - appdata:/data
+    restart: unless-stopped
+    depends_on:
+      - app
+
+  # Scheduler (runs due tasks every minute via cron inside tini or host cron).
+  # Simplest reliable shape: host cron calls `docker compose exec app ./laravel schedule:run`
+  # every minute; no separate container needed. Distributed overlap needs the
+  # Redis-backed lock — see docs.
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  appdata:
+  caddydata:

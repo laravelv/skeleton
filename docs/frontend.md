@@ -39,15 +39,20 @@ laravel.vite_dev('resources/js/app.js')
 
 ## Inertia
 
-Return Inertia pages as JSON for your client-side adapter:
+Render protocol-complete pages (arbitrary JSON props, asset versioning,
+partial reloads, 409/303/422 handling — see INERTIA_MATRIX.md):
 
 ```v
-return laravel.inertia_response(mut ctx, 'Tasks/Index', {
-    'tasks': '3'
-}, '/tasks')
+import x.json2
+
+page := laravel.inertia_page('Tasks/Index', {
+    'tasks': json2.Any('do laundry')
+    'total': json2.Any(3)
+}, ctx.req.url).with_version(manifest_hash)
+return laravel.inertia_render(mut ctx, page)
 ```
 
-The payload includes `component`, `props`, `url`, and `version: '1'`.
+The legacy string-props shorthand `inertia_response(mut ctx, component, props, url)` still works (no version enforcement).
 
 ## WebSockets
 

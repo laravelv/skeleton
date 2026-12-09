@@ -1,6 +1,6 @@
 module bootstrap
 
-import laravel
+import laravelv.laravel
 import providers
 import commands
 import routes
@@ -24,6 +24,7 @@ import database.seeders
 pub fn options() laravel.Options {
 	mut providers_list := []laravel.ServiceProvider{}
 	providers_list << providers.AppServiceProvider{}
+	providers_list << providers.FuseProvider{}
 	return laravel.Options{
 		providers:  providers_list
 		middleware: providers.middleware_defs()
@@ -44,6 +45,8 @@ pub fn boot() &laravel.Application {
 	routes.api(mut r, cfg)
 	routes.channels(mut r, cfg)
 	laravel.register_core(mut app, '/up')
+	mut status_router := app.mut_router()
+	laravel.register_fuse_status_routes(mut app, mut status_router)
 	listeners.register(mut app)
 	return app
 }

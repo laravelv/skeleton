@@ -4,7 +4,7 @@ import os
 import veb
 import net.http
 import net.websocket
-import laravel
+import laravelv.laravel
 import bootstrap
 import models
 import providers
@@ -26,7 +26,7 @@ fn test_service_provider_boot() {
 }
 
 fn test_auth_all() {
-	a := laravel.new_auth()
+	mut a := laravel.new_auth()
 	hash := a.hash_password('secret') or { panic(err) }
 	assert a.check_password('secret', hash)
 	assert !a.check_password('wrong', hash)
@@ -191,16 +191,18 @@ fn test_view_all() {
 
 fn test_workflow_all() {
 	mut w := laravel.new_workflow('demoall')
-	w.set('status', 'done')
+	w.set_saved('status', 'done') or { panic(err) }
 	assert w.get('status') or { '' } == 'done'
 	assert w.has('status')
 	assert w.keys().len == 1
 	mut w2 := laravel.new_workflow('demoall')
-	w2.load()
+	w2.load() or { panic(err) }
 	assert w2.get('status') or { '' } == 'done'
 	w2.delete('status')
+	w2.save() or { panic(err) }
 	assert !w2.has('status')
 	w2.reset()
+	w2.save() or { panic(err) }
 	assert w2.keys().len == 0
 	os.rm('storage/workflows/demoall.json') or {}
 }
@@ -269,6 +271,8 @@ fn test_vite_all() {
 fn test_sqs_queue_all() {
 	mut q := laravel.new_sqs_queue()
 	q.region = 'us-east-1'
+	assert !q.is_supported()
+	assert q.support_status().contains('unsupported')
 	_ = q
 }
 

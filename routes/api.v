@@ -1,6 +1,6 @@
 module routes
 
-import laravel
+import laravelv.laravel
 import handlers.task
 
 // api registers the stateless JSON routes under `/api`, mirroring Laravel

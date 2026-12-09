@@ -1,7 +1,7 @@
 module commands
 
 import os
-import laravel
+import laravelv.laravel
 
 pub struct NewCommand {}
 

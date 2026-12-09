@@ -28,6 +28,18 @@ db.unread_count('amina')  // 1
 db.mark_read('amina')     // mark all read
 ```
 
+The in-memory `DatabaseChannel` suits tests and single-process dev. For
+durable, multi-process delivery use `DbNotificationStore` (backed by the
+`notifications` table):
+
+```v
+mut store := laravel.new_db_notification_store(mut orm)!
+id := store.send('amina', 'order.shipped', 'order:42')!
+store.for_user('amina', 20)   // newest-first, optional limit
+store.mark_read_id(id, 'amina')
+store.prune(90)               // delete read notifications older than 90 days
+```
+
 ## Broadcast Channel
 
 Broadcast dispatches `(bus_name, db_data)` on the [StringBus](events.md), so websocket or log subscribers react without extra code.

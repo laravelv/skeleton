@@ -14,7 +14,7 @@ v test tests/http_test.v # one file
 `test_request(app, method, url, data)` builds a `veb` request and renders it through `App`:
 
 ```v
-import laravel
+import laravelv.laravel
 import bootstrap
 
 fn test_task_index() {
@@ -46,10 +46,15 @@ laravel.assert_see(ctx, '[]')
 laravel.assert_json_field(body, 'title', 'Ship it')
 ```
 
-## Mocking & Snapshots
+## Mocking, Fakes & Snapshots
 
 ```v
 laravel.mock_service[laravel.Cache](mut app, laravel.new_cache())
+
+mut fake := laravel.new_mail_fake()
+mut svc := laravel.new_mailer_service(fake)
+svc.send(laravel.new_mailable('a@x.io', 'Hi', 'Body'))!
+assert fake.sent_to('a@x.io').len == 1
 
 snap := laravel.new_snapshot('tests/snapshots')
 snap.assert_match('tasks-index', ctx.res.body)!
@@ -65,6 +70,7 @@ snap.assert_match('tasks-index', ctx.res.body)!
 | `orm_test.v` | Models, migrations, multi-connection manager |
 | `mcp_test.v` | Artisan / MCP surface |
 | `comprehensive_test.v` | Every public service end-to-end |
+| `reference_test.v` | Three reference apps: web session, Inertia page flow, headless API |
 | `new_modules_test.v` | Config, rules, stores, bus, jobs, tokens, ORM extras, mail, FS, notifications, scheduler, route cache |
 | `router_fuzz_test.v` | 50-route matrix, params, wildcards, method isolation |
 | `validation_fuzz_test.v` | Rule corpus with field-specific failures |

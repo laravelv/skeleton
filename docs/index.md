@@ -40,7 +40,7 @@ pub fn index(mut ctx laravel.Context) veb.Result {
 | [Middleware](middleware.md) | Named, group, and global middleware |
 | [Controllers](controllers.md) | Plain structs with `mut ctx laravel.Context` handlers |
 | [Validation](validation.md) | `required|min|max|email|numeric|in` rules |
-| [Database](database.md) | SQLite ORM, [migrations](migrations.md), multi-connection manager |
+| [Database](database.md) | SQLite ORM, [migrations](migrations.md), multi-connection manager, [Postgres target](database-postgres.md) |
 | [Cache / Events / Queues](cache.md) | Memory/file/tagged cache, typed + named events, batches, chains, failed jobs, rate limiting |
 | [Auth](authentication.md) | Tokens, refresh, password resets, verification, remember-me, bcrypt, sessions, [gates](authorization.md) |
 | [Mail / Filesystem / Notifications](mail.md) | Log/SMTP mail, local/S3 files, multi-channel notifications, [scheduler](scheduling.md) |
@@ -48,8 +48,8 @@ pub fn index(mut ctx laravel.Context) veb.Result {
 | [Request Lifecycle](lifecycle.md) | Boot → dispatch → handler → response, all explicit |
 | [Services](services.md) | `Services` struct, `services.from(ctx)`, explicit job dependencies |
 | [Artisan CLI](artisan.md) | `migrate`, `seed`, `make:*`, `queue:work`, MCP tools |
-| [Frontend](frontend.md) | Views, `asset()` / `mix()` / Vite helpers, Inertia, WebSockets |
-| [Framework](framework.md) | The reusable `laravel` module (`laravelv/framework`): install, pin, versioning |
+| [Frontend](frontend.md) | Views, `asset()` / `mix()` / Vite helpers, Inertia, [Broadcasting](broadcasting.md) |
+| [Framework](framework.md) | The reusable `laravel` module (`laravelv/laravel`): install, pin, versioning |
 
 ## Next Steps
 

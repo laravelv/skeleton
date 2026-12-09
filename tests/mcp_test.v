@@ -1,7 +1,7 @@
 module main
 
 import mcp
-import laravel
+import laravelv.laravel
 import bootstrap
 
 fn test_mcp_server_registers_tools() {

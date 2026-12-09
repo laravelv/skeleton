@@ -6,7 +6,8 @@
 //   testing the installer without touching GitHub.
 import os
 
-const repo_url = 'https://github.com/laravelv/laravel.git'
+const repo_url = 'https://github.com/laravelv/skeleton.git'
+const framework_repo = 'https://github.com/laravelv/laravel.git'
 
 fn main() {
 	if os.args.len < 2 || os.args[1] == '' {
@@ -45,6 +46,18 @@ fn main() {
 	os.write_file('${name}/v.mod', vmod.replace("name: 'laravel_v'", "name: '${name}'")) or {
 		panic(err)
 	}
-	println("Created Laravel V project in ${name}")
+	// The app imports `laravelv.laravel`, so the framework must live at
+	// ~/.vmodules/laravelv/laravel. Install it once per machine.
+	vmodules := os.join_path(os.home_dir(), '.vmodules', 'laravelv')
+	framework_path := os.join_path(vmodules, 'laravel')
+	if !os.exists(framework_path) {
+		os.mkdir_all(vmodules) or {}
+		println('Installing the Laravel V framework into ${framework_path} ...')
+		if os.exec(['git', 'clone', '--depth', '1', framework_repo, framework_path]).exit_code != 0 {
+			eprintln('framework install failed: clone ${framework_repo} into ${framework_path}')
+			exit(1)
+		}
+	}
+	println('Created Laravel V project in ${name}')
 	println('Next: cd ${name} && v test tests/ && v run .')
 }
