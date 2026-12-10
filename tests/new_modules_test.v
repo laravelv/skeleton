@@ -348,7 +348,7 @@ fn test_filesystem_and_mail() {
 		host: '127.0.0.1'
 		from: 'noreply@example.com'
 	})
-	smtp.send(laravel.new_mailable('b@c.com', 'S', 'B')) or { panic(err) }
+	// Offline: an empty recipient fails before any SMTP connection.
 	if _ := smtp.send(laravel.new_mailable('', 'S', 'B')) {
 		assert false, 'empty recipient must fail'
 	} else {
