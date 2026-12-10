@@ -347,7 +347,7 @@ fn test_filesystem_and_mail() {
 	mut smtp := laravel.new_smtp_mailer(laravel.SmtpConfig{
 		host: '127.0.0.1'
 		from: 'noreply@example.com'
-	}, log_path)
+	})
 	smtp.send(laravel.new_mailable('b@c.com', 'S', 'B')) or { panic(err) }
 	if _ := smtp.send(laravel.new_mailable('', 'S', 'B')) {
 		assert false, 'empty recipient must fail'

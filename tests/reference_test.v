@@ -162,7 +162,7 @@ fn test_reference_api_flow() {
 	// 6. Pagination envelope over real rows.
 	mut orm := app.make[laravel.ORM]()
 	for title in ['a', 'b', 'c'] {
-		orm.exec_raw("INSERT INTO tasks (title, completed, created_at, updated_at) VALUES ('${title}', 0, '', '')") or {
+		orm.exec_raw("INSERT INTO tasks (title, completed, user_id) VALUES ('${title}', 0, 0)") or {
 			panic(err)
 		}
 	}

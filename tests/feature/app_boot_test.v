@@ -1,5 +1,6 @@
 module main
 
+import os
 import laravelv.laravel
 import bootstrap
 import jobs
@@ -84,10 +85,14 @@ fn test_channels_auth() {
 
 	auth := app.make[laravel.Auth]()
 	token := auth.issue_token('user1')
-	allowed := laravel.test_request_with_headers(app, 'POST', '/broadcasting/auth', '', {
-		'Authorization': 'Bearer ' + token
-	}) or { panic(err) }
-	laravel.assert_see(allowed, 'ok')
+	os.setenv('LARAVEL_V_BROADCAST_KEY', 'test-key', true)
+	os.setenv('LARAVEL_V_BROADCAST_SECRET', 'test-secret', true)
+	allowed := laravel.test_request_with_headers(app, 'POST',
+		'/broadcasting/auth?socket_id=123.456&channel_name=private-user.user1', '', {
+			'Authorization': 'Bearer ' + token
+		}) or { panic(err) }
+	laravel.assert_status(allowed, 200)
+	laravel.assert_see(allowed, '"auth"')
 }
 
 fn test_fallback_404() {
