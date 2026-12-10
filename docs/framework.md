@@ -13,14 +13,14 @@ not search `./.vmodules`). Install and pin a version next to the checkout:
 ```sh
 mkdir -p ~/.vmodules
 git clone https://github.com/laravelv/laravel ~/.vmodules/laravelv/laravel
-git -C ~/.vmodules/laravelv/laravel checkout v0.7.0
+git -C ~/.vmodules/laravelv/laravel checkout v0.7.1
 ```
 
 CI does exactly this on every run (see `.github/workflows/ci.yml`).
 
 ## Versioning
 
-- Framework tags are `vX.Y.Z` (`v0.7.0` now). The skeleton pins the tag in
+- Framework tags are `vX.Y.Z` (`v0.7.1` now). The skeleton pins the tag in
   CI; bump the pin when adopting a new framework release.
 - Framework changes must keep the skeleton green: run the skeleton loop
   (`v -check`, `v vet`, `v test tests/`, `v -prod` build + boot smoke) against
