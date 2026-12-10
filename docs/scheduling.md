@@ -53,7 +53,7 @@ sched.names() // sorted task names, e.g. for route:list-style listings
 `acquire()` holds. Back it with `RedisLock` in multi-instance deployments
 (atomic `SET NX PX` acquire, Lua compare-and-delete release) so two
 schedulers never double-run. Keep the callbacks non-capturing plain
-functions (stock V 0.5.2 is strict about cross-module fn values — see
+functions (stock V 0.5.3 is strict about cross-module fn values — see
 `Options` docs); hold shared state in container-bound services, not in
 closure captures.
 

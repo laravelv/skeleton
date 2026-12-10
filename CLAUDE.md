@@ -12,7 +12,7 @@ agents working in this repo.
   mapping table in `AGENTS.md` plus `docs/laravel-go-parity.md` records where
   we intentionally diverge (e.g. `laravel.run(bootstrap.options())` is
   lowercase because V bans uppercase function names).
-- **Verify on the pinned toolchain**: CI uses stock V 0.5.2 (`7647ce1`).
+- **Verify on the pinned toolchain**: CI uses stock V 0.5.3.
   After any framework change, run at minimum `v -check main.v` and
   `v test tests/` locally, and mirror the CI loop in WSL
   (`~/vlang/v/v -check / vet / test / -prod build`) before pushing.
@@ -25,13 +25,13 @@ agents working in this repo.
   introduce abstraction layers (repositories, wrappers) the codebase does not
   already use.
 
-## V 0.5.2 Landmines (do not rediscover)
+## V 0.5.3 Landmines (do not rediscover)
 
 - `m2 := m1` on maps is a compile error — use `.clone()`.
 - `import x.json2` (not `json2`), with explicit `DecoderOptions{}` args.
 - Never name a variable `sql`; `Database.connection` needs `or {}`.
 - Pass bound method values directly as call arguments (`r.get(p, c.index)`);
-  never store them in variables first (C backend mis-compile on 0.5.2).
+  never store them in variables first (C backend mis-compile on 0.5.3).
 - Build interface slices with append (`mut out := []Iface{}; out << C{}`),
   never `[]Iface{C{}}` literals.
 - `unsafe { nil }` defaults only where the codebase already uses them;

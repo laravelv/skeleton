@@ -26,11 +26,11 @@ session guard; `is_guest()` reports signed-out state.
 mut orm := app.make[laravel.ORM]()      // shared heap reference
 all   := orm.all[models.Task]()
 one   := orm.find[models.Task](id)!    // error when missing
-orm.save[models.Task](task)!           // stock 0.5.2: ONE save[T] type per binary
+orm.save[models.Task](task)!           // stock 0.5.3: ONE save[T] type per binary
 orm.exec_raw("update tasks set title = '${title}' where id = ${id}")!
 ```
 
-> Stock V 0.5.2 instantiates each generic `sql` query only once per model
+> Stock V 0.5.3 instantiates each generic `sql` query only once per model
 > type per binary (insert AND select). The app's canonical persisted model
 > uses `save[T]` / `all[T]` / `find[T]`; every additional model reads and
 > writes through `exec_raw` and the `count` helper (see `database/seeders/`

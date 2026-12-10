@@ -8,7 +8,7 @@ Numbers live in [laravelv/benchmark](https://github.com/laravelv/benchmark): CI 
 
 ## In-Process Suite (microbenchmarks)
 
-`v run benchmarks/suite.v` measures framework internals without a network listener: router dispatch, container resolution, validation, ORM inserts, authenticated JSON dispatch, Inertia page JSON, escaped views. Baseline on Windows 11, V 0.5.2:
+`v run benchmarks/suite.v` measures framework internals without a network listener: router dispatch, container resolution, validation, ORM inserts, authenticated JSON dispatch, Inertia page JSON, escaped views. Baseline on Windows 11, V 0.5.3:
 
 | Benchmark | Ops/s |
 | --------- | ----: |

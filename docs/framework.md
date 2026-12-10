@@ -28,7 +28,7 @@ CI does exactly this on every run (see `.github/workflows/ci.yml`).
 - Breaking framework changes bump the minor version and are listed in the
   skeleton `CHANGELOG.md` under Unreleased with the new pin. Skipped/yanked
   tags (v0.2.0's stored-`RouteSet` and v0.3.0's `mut`-on-`&Application`
-  parameter both crash on stock 0.5.2) are documented in the skeleton
+  parameter both crash on stock 0.5.3) are documented in the skeleton
   changelog — never pin them.
 
 ## What lives where

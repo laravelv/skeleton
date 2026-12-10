@@ -30,7 +30,7 @@ dsn := cfg.dsn()  // libpq connection string (password from env, never logs)
 
 ## Explicit Blocker
 
-The pinned toolchain (V 0.5.2) ships **no linkable libpq import library**,
+The pinned toolchain (V 0.5.3) ships **no linkable libpq import library**,
 so `db.pg`-backed ORM constructors cannot compile anywhere in this repo's
 CI — importing `db.pg` fails the whole build. Until the toolchain restores
 its `thirdparty/pg` native library (or a pure-V wire client lands), the ORM

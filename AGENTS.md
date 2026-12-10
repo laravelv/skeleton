@@ -9,7 +9,7 @@ sessions, filesystem, Inertia, testing, and an artisan-style CLI.
 
 V constraints shape every API: **no global variables**, static typing,
 `Option`/`Result` types (`or {}` handling), and `v fmt` canonical style.
-Pinned toolchain for CI: stock V 0.5.2 prebuilt (`7647ce1`).
+Pinned toolchain for CI: stock V 0.5.3 prebuilt.
 
 ## Build and Test
 
@@ -96,16 +96,16 @@ back container state.
 
 ## Common Pitfalls
 
-- V 0.5.2 (stock `7647ce1`) is stricter than newer toolchains: no map copies
+- V 0.5.3 is stricter than newer toolchains: no map copies
   (`m2 := m1` fails — use `.clone()`), `json2` lives in `x.json2` with explicit
   options args, `sql` is a reserved identifier, `Database.connection` needs
   `or {}`, bound method values must be passed directly as call args (storing
-  `f := c.index` then calling mis-compiles on 0.5.2).
+  `f := c.index` then calling mis-compiles on 0.5.3).
 - Interface slices: build with `mut out := []Iface{}; out << Concrete{}` —
-  `[]Iface{Concrete{}}` literals do not parse on 0.5.2.
+  `[]Iface{Concrete{}}` literals do not parse on 0.5.3.
 - Function names are `snake_case` (`laravel.run`, `bootstrap.options`); only
   types are `CamelCase`.
-- `v fmt` on newer toolchains re-sorts attributes; CI uses 0.5.2 output.
+- `v fmt` on newer toolchains re-sorts attributes; CI uses 0.5.3 output.
   Keep edits formatted with the pinned toolchain when possible.
 - `resources/` output created by tests is git-ignored; never commit it.
 - Benchmark numbers live in `laravelv/benchmark`, not in READMEs.

@@ -11,7 +11,7 @@ import bootstrap
 // }
 // ```
 //
-// V 0.5.2 cannot store cross-module route functions as values, so the boot
+// V 0.5.3 cannot store cross-module route functions as values, so the boot
 // is spelled in two explicit steps instead of one nested call: `boot`
 // composes providers, config, route files (direct calls), and core routes;
 // `run` dispatches the console command or serves HTTP.

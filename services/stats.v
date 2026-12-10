@@ -38,7 +38,7 @@ pub fn (s StatsService) task_count() int {
 }
 
 // post_count returns the number of posts (via count: see ORM docs on why
-// the second model avoids generic `all[T]` on stock 0.5.2).
+// the second model avoids generic `all[T]` on stock 0.5.3).
 pub fn (s StatsService) post_count() int {
 	return s.app.make[laravel.ORM]().count('posts')
 }

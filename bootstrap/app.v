@@ -11,7 +11,7 @@ import database.seeders
 // Options wires the application explicitly — providers, middleware, commands —
 // mirroring Laravel Go's `bootstrap.Options()`. Route files are plain
 // functions (`pub fn web(mut r &laravel.Router, cfg &laravel.Config)`)
-// called directly by `boot()` below: stock V 0.5.2 miscompiles stored
+// called directly by `boot()` below: stock V 0.5.3 miscompiles stored
 // cross-module function values, so no indirection is used. There are no
 // globals.
 //

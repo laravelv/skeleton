@@ -41,7 +41,7 @@ pub fn options() laravel.Options {
 }
 
 // boot: providers + config, then route files DIRECTLY (never stored fns —
-// stock 0.5.2 miscompiles them), then core routes.
+// stock 0.5.3 miscompiles them), then core routes.
 pub fn boot() &laravel.Application {
     mut app := laravel.base_app(options())
     mut cfg := app.make[laravel.Config]()
@@ -57,7 +57,7 @@ pub fn boot() &laravel.Application {
 Only `bootstrap/` and `commands/` compose providers/routes via
 `laravel.base_app()` + direct route calls + `register_core()`, same steps
 everywhere. Framework code in `laravel/` never imports app code. Build
-interface slices with append, never `[]Iface{C{}}` literals (0.5.2 parser).
+interface slices with append, never `[]Iface{C{}}` literals (0.5.3 parser).
 
 ## Handlers
 

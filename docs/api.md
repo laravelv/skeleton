@@ -37,7 +37,7 @@ laravel.default_config() Config
 ```
 
 Route files are plain functions called directly — never stored as values
-(stock 0.5.2 miscompiles stored cross-module `fn (mut &Router, ...)`):
+(stock 0.5.3 miscompiles stored cross-module `fn (mut &Router, ...)`):
 
 ```v
 pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
