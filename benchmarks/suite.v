@@ -5,7 +5,6 @@ import os
 import time
 import veb
 import x.json2
-import x
 
 fn bench(name string, n int, f fn ()) {
 	start := time.now()
@@ -82,7 +81,7 @@ fn main() {
 
 	// Inertia JSON page render.
 	page := laravel.inertia_page('Bench', {
-		'n': x.json2.Any(1)
+		'n': json2.Any(1)
 	}, '/bench')
 	bench('inertia.page_json', 20000, fn [page] () {
 		_ = laravel.inertia_data_page(page)
